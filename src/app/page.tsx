@@ -17,6 +17,12 @@ export const metadata: Metadata = {
   description: "George Song, an AI Product Manager in Vancouver, on keeping up with AI and deciding which ideas are worth revisiting as models improve."
 };
 
+function highlight(paragraph: string) {
+  return paragraph.split(/(my heart’s in product|what’s worth building)/).map((part, i) =>
+    i % 2 ? <span className="brush" key={i}>{part}</span> : part
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -25,29 +31,18 @@ export default function Home() {
         <div className="intro">
           <article>
             <header>
-              <div className="title-row">
-                <h1>{personal.name}</h1>
-                <label className="scenes" hidden>
-                  <select id="theme" aria-label="Harbour scene">
-                    <option value="auto">Auto</option>
-                    <option value="morning">Morning</option>
-                    <option value="day">Day</option>
-                    <option value="sunset">Sunset</option>
-                    <option value="night">Night</option>
-                    <option value="rain">Rain</option>
-                  </select>
-                </label>
-              </div>
+              <h1>{personal.name}</h1>
               <p>{personal.role} in {personal.location}</p>
             </header>
-            {post.map(paragraph => (
-              <p key={paragraph}>
-                {paragraph.split(/(my heart’s in product|what’s worth building)/).map((part, i) =>
-                  i % 2 ? <span className="brush" key={i}>{part}</span> : part
-                )}
-              </p>
-            ))}
-            <div className="signature" aria-label="Signed George">George</div>
+            <div className="essay">
+              <div>
+                {post.slice(0, 2).map(paragraph => <p key={paragraph}>{highlight(paragraph)}</p>)}
+              </div>
+              <div>
+                {post.slice(2).map(paragraph => <p key={paragraph}>{highlight(paragraph)}</p>)}
+                <div className="signature" aria-label="Signed George">George</div>
+              </div>
+            </div>
           </article>
           <dl aria-label="Profile">
             {profile.map(({label, title, detail}) => (
