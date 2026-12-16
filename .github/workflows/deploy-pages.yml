@@ -51,7 +51,7 @@ jobs:
       - name: Build static export
         env:
           STATIC_EXPORT: "true"
-        run: npm run build
+        run: npm run build:static
 
       - name: Disable Jekyll
         run: touch out/.nojekyll

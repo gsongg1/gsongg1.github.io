@@ -1,37 +1,23 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "../styles/globals.css";
 import { siteContent } from "@/content/siteContent";
-import { withBasePath } from "@/lib/paths";
+
+const geist = localFont({
+  src: "../fonts/geist-latin.woff2",
+  weight: "100 900",
+  variable: "--sans",
+  display: "swap"
+});
 
 export const metadata: Metadata = {
-  title: siteContent.seo.title,
-  description: siteContent.seo.description,
-  keywords: [
-    "George Song",
-    "UBC Computer Science",
-    "Full-stack developer",
-    "Next.js portfolio",
-    "Vancouver software engineer"
-  ],
-  openGraph: {
-    title: siteContent.seo.title,
-    description: siteContent.seo.description,
-    type: "website"
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteContent.seo.title,
-    description: siteContent.seo.description
-  },
-  icons: {
-    icon: withBasePath("/icon.svg")
-  }
+  authors: [{ name: siteContent.personal.name }]
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="antialiased">{children}</body>
+    <html lang="en" className={`${geist.className} ${geist.variable}`}>
+      <body id="top">{children}</body>
     </html>
   );
 }
