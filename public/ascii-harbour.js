@@ -9,6 +9,53 @@
   let visible = false, elapsed = 0, last = 0, frame;
   let turn = 0, target = 0;
 
+  // NOAA solar position approximation for Coal Harbour, evaluated in UTC.
+  // https://gml.noaa.gov/grad/solcalc/solareqns.PDF
+  function isNight(now) {
+    const year = now.getUTCFullYear();
+    const start = Date.UTC(year, 0, 1);
+    const radians = Math.PI / 180;
+    const latitude = 49.29 * radians;
+    const longitude = -123.12;
+    const gamma = 2 * Math.PI * (now - start - 43200000) / (Date.UTC(year + 1, 0, 1) - start);
+    const correction = 229.18 * (0.000075 + 0.001868 * cos(gamma) - 0.032077 * sin(gamma)
+      - 0.014615 * cos(2 * gamma) - 0.040849 * sin(2 * gamma));
+    const declination = 0.006918 - 0.399912 * cos(gamma) + 0.070257 * sin(gamma)
+      - 0.006758 * cos(2 * gamma) + 0.000907 * sin(2 * gamma)
+      - 0.002697 * cos(3 * gamma) + 0.00148 * sin(3 * gamma);
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const hourAngle = ((minutes + correction) / 4 + longitude - 180) * radians;
+    const altitudeSine = sin(latitude) * sin(declination)
+      + cos(latitude) * cos(declination) * cos(hourAngle);
+    return altitudeSine < sin(-0.833 * radians);
+  }
+
+  let night = isNight(new Date());
+  const stars = [
+    [13,27,'.'], [36,48,'+'], [60,18,'*'], [94,35,'.'], [120,12,'.'],
+    [178,23,'+'], [203,35,'.'], [224,11,'*'], [248,22,'.'], [281,14,'.'],
+    [373,16,'.'], [405,39,'*'], [433,18,'+'], [459,30,'.'], [498,11,'.'],
+    [512,34,'*'], [576,18,'.'], [598,43,'+'], [617,12,'.']
+  ];
+  const crescent = [
+    '   .:+', '  +#:', ' +##', ' ###', ' +##:', '  ###*.', '   :####+:', '     .::'
+  ];
+
+  function nightSky(t) {
+    stars.forEach(([x,y,mark], i) => {
+      const brightness = .54 + .26 * sin(t * (.72 + i % 3 * .18) + i * 3.8);
+      glyph(mark, x, y, brightness, mark === '.' ? 12 : 10);
+    });
+    crescent.forEach((line, row) => glyph(line, 532, 12 + row * 4, .91, 6));
+
+    // Moonlight breaks into shorter marks as it recedes over the water.
+    for (let i = 0; i < 8; i++) {
+      const x = 547 + (3 + i) * sin(i * 7 + t * 1.2);
+      const y = 96 + i * 6 + sin(t + i);
+      glyph(i % 2 ? '· —' : '–', x - 6, y, .67 - i * .065, 9);
+    }
+  }
+
   function glyph(symbol,x,y,alpha,size=10) {
     ctx.font = size+'px monospace';
     ctx.fillStyle = 'rgba(20,20,20,'+alpha+')';
@@ -16,6 +63,7 @@
   }
 
   function harbour(t) {
+    if (night) nightSky(t);
     // A pair of ridges above the inlet. The shoreline stays still.
     const peaks = [[0,79],[35,69],[63,74],[113,46],[136,56],[161,39],[185,57],[198,51],[232,66],[247,57],[269,47],[278,50],[303,33],[320,40],[339,24],[371,51],[407,65],[445,50],[465,54],[484,41],[519,66],[544,56],[590,74],[630,66]];
     for(let i=0; i<104; i++){
@@ -63,7 +111,21 @@
     frame = requestAnimationFrame(tick);
   }
 
+  function updateSky() {
+    const next = isNight(new Date());
+    if (night !== next) {
+      night = next;
+      paint();
+    }
+  }
+
+  let skyTimer;
   function refresh() {
+    clearInterval(skyTimer);
+    if (!document.hidden && visible) {
+      updateSky();
+      skyTimer = setInterval(updateSky, 60000);
+    }
     cancelAnimationFrame(frame);
     last = 0;
     const action = running ? "Pause" : "Play";
@@ -78,7 +140,6 @@
   reduced.addEventListener("change", () => { running = !reduced.matches; refresh(); });
   document.addEventListener("visibilitychange", refresh);
   paint();
-  button.hidden = false;
   refresh();
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

@@ -6,13 +6,14 @@ export const siteContent = {
     role,
     location: "Vancouver, BC",
     email: "georgesong00@gmail.com",
+    github: "https://github.com/gsongg1",
     linkedin: "https://www.linkedin.com/in/george-song-54333461/"
   },
   profile: [
     { label: "Currently", title: "ProCogia", detail: role },
     { label: "Education", title: "University of British Columbia", detail: "BSc in Computer Science · BSc in Biology" },
     { label: "Languages", title: "English · Mandarin", detail: "Grade 8 Spanish" },
-    { label: "Interests", title: "Custom AI Models · Product", detail: "Open Source · GTM" }
+    { label: "Interests", title: "Product · Open source", detail: "Basketball · Gym · Cooking" }
   ],
   post: [
     "I sometimes wonder how many things I’d be deeply passionate about if I’d just happened to come across them a little earlier in life.",
