@@ -7,7 +7,7 @@ export const siteContent = {
     location: "Vancouver, BC",
     email: "georgesong00@gmail.com",
     github: "https://github.com/gsongg1",
-    linkedin: "https://www.linkedin.com/in/george-song-54333461/"
+    linkedin: "https://www.linkedin.com/in/george-s-54333461/"
   },
   profile: [
     { label: "Currently", title: "ProCogia", detail: role },

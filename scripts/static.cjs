@@ -18,7 +18,11 @@ for (const file of readdirSync("out", { recursive: true })) {
   if (file === "index.html") {
     assert.deepEqual(doc.querySelectorAll("script").map(tag => tag.getAttribute("src")), scripts);
     assert(doc.querySelector(".signoff #vancouver-time"));
-    assert(doc.querySelector('nav a[href="#writing"]'));
+    assert(!doc.querySelector('header a'));
+    assert(!doc.querySelector('a[href="#writing"]'));
+    assert.equal(doc.querySelectorAll('footer nav a').length, 3);
+    assert(doc.querySelector('footer a[href="https://www.linkedin.com/in/george-s-54333461/"] svg'));
+
     assert.equal(doc.querySelector('#writing h2').textContent, "Writing");
     assert(doc.querySelector('nav a[href="https://github.com/gsongg1"] svg'));
     assert(doc.querySelector("header .harbour-toggle canvas"));
