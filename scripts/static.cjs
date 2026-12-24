@@ -1,11 +1,11 @@
-// This site needs only the harbour animation and Vancouver clock on Render.
+// This site needs only the animations and Vancouver clock on Render.
 // Development and regular Next builds keep their normal React runtime.
 const { readFileSync, writeFileSync, readdirSync, existsSync } = require("node:fs");
 const { join } = require("node:path");
 const assert = require("node:assert/strict");
 const { parse } = require("next/dist/compiled/node-html-parser");
 
-const scripts = ["/harbour.js", "/clock.js"];
+const scripts = ["./decode.js", "./clock.js", "./ascii-harbour.js"];
 
 for (const file of readdirSync("out", { recursive: true })) {
   if (!file.endsWith(".html")) continue;
@@ -18,9 +18,17 @@ for (const file of readdirSync("out", { recursive: true })) {
   if (file === "index.html") {
     assert.deepEqual(doc.querySelectorAll("script").map(tag => tag.getAttribute("src")), scripts);
     assert(doc.querySelector(".signoff #vancouver-time"));
-    assert.equal(doc.querySelectorAll("#scene [data-gull]").length, 6);
-    assert.equal(doc.querySelectorAll("#scene [data-seal]").length, 2);
-    assert.equal(doc.querySelectorAll("dl dt").length, 4);
+    assert(doc.querySelector("footer .harbour-toggle canvas"));
+    assert.equal(doc.querySelectorAll(".decode").length, 3);
+    for (const script of scripts) assert(existsSync(join("out", script)));
+    const cards = doc.querySelectorAll(".profile-card");
+    assert.equal(cards.length, 4);
+    assert.equal(doc.querySelectorAll(".profile-card input[checked]").length, 1);
+    for (const card of cards) {
+      const input = card.querySelector('input[type="radio"]');
+      assert.equal(card.querySelector("label").getAttribute("for"), input.id);
+      assert(card.querySelector("#" + input.getAttribute("aria-describedby")));
+    }
   }
   for (const node of doc.querySelectorAll("[href], [src]")) {
     const ref = node.getAttribute("href") || node.getAttribute("src");

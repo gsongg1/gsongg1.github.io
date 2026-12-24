@@ -1,0 +1,126 @@
+.deck {
+  display: grid;
+  isolation: isolate;
+  margin: 52px 0 68px;
+  --edge: #d6d6d6;
+  --tab: 44px;
+  --ease: cubic-bezier(.22, .85, .28, 1);
+}
+.profile-card {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: var(--tab) 1fr;
+  position: relative;
+  pointer-events: none;
+  --offset: 0%;
+  --depth: 1;
+  --tab-top: 4px;
+  --seam: 0;
+  --tab-color: #f6f6f6;
+  --label: var(--muted);
+  --content: hidden;
+  --motion: none;
+}
+.profile-card:nth-child(2) { --offset: 25%; --depth: 1; }
+.profile-card:nth-child(3) { --offset: 50%; --depth: 2; }
+.profile-card:nth-child(4) { --offset: 75%; --depth: 3; }
+.profile-card input {
+  position: absolute;
+  top: 0;
+  left: var(--offset);
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.profile-card label {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  position: relative;
+  left: var(--offset);
+  width: 25%;
+  z-index: 5;
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -.018em;
+  user-select: none;
+  touch-action: manipulation;
+}
+.profile-card label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--tab-top) 0 var(--seam);
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--tab-color);
+  transition: top .22s var(--ease), background-color .2s;
+}
+.profile-card input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: -5px; }
+.sheet {
+  display: grid;
+  grid-template-columns: 1fr 24%;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 5%;
+  min-height: 158px;
+  border: 1px solid var(--edge);
+  border-radius: 0 0 14px 14px;
+  background: var(--paper);
+  box-shadow: 0 3px 7px #00000008;
+  transform: translateY(calc(4px * var(--depth))) scaleX(calc(1 - .018 * var(--depth)));
+  z-index: calc(4 - var(--depth));
+  transition: transform .32s var(--ease);
+}
+.sheet > * { visibility: var(--content); animation: var(--motion); }
+.sheet svg { width: 100%; max-width: 120px; justify-self: end; }
+.sheet h2 { font-size: clamp(17px, 3vw, 22px); line-height: 1.24; letter-spacing: -.035em; }
+.sheet p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 7px; text-wrap: pretty; }
+
+/* A pointer preview temporarily covers the pinned card. Keep the hit areas still. */
+/* Use the same state for keyboard, touch and pointer. */
+.profile-card:has(input:checked) {
+  --depth: 0;
+  --content: visible;
+  --label: var(--ink);
+  --tab-top: -3px;
+  --seam: -1px;
+  --tab-color: white;
+  --motion: draw-card .36s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .deck:has(label:hover) .profile-card:has(input:checked) {
+    --depth: 1;
+    --content: hidden;
+    --label: var(--muted);
+    --tab-top: 4px;
+    --seam: 0;
+    --tab-color: #f6f6f6;
+    --motion: none;
+  }
+  .deck:has(label:hover) .profile-card:has(label:hover) {
+    --depth: 0;
+    --content: visible;
+    --label: var(--ink);
+    --tab-top: -3px;
+    --seam: -1px;
+    --tab-color: white;
+    --motion: draw-card .36s var(--ease);
+  }
+}
+@keyframes draw-card {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet > * { animation: none; }
+  .sheet, .profile-card label::before { transition: none; }
+}
+@media (max-width: 520px) {
+  .profile-card label { font-size: clamp(11px, 3.2vw, 14px); }
+  .sheet { padding: 20px 6%; gap: 8px; }
+  .sheet p { font-size: 13px; }
+}

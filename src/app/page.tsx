@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Harbour } from "@/components/Harbour";
+import { ProfileDeck } from "@/components/ProfileDeck";
 import { siteContent } from "@/content/siteContent";
 
 const clockFont = localFont({
@@ -10,76 +10,74 @@ const clockFont = localFont({
   preload: false
 });
 
-const { personal, profile, post } = siteContent;
+const { personal, post } = siteContent;
 
 export const metadata: Metadata = {
   title: `${personal.name} — ${personal.role} in Vancouver`,
-  description: "George Song, an AI Product Manager in Vancouver, on keeping up with AI and deciding which ideas are worth revisiting as models improve."
+  description: post[3]
 };
 
-function highlight(paragraph: string) {
-  return paragraph.split(/(my heart’s in product|what’s worth building)/).map((part, i) =>
-    i % 2 ? <span className="brush" key={i}>{part}</span> : part
+function Decode({ text }: { text: string }) {
+  return (
+    <span className="decode">
+      {Array.from(text, (char, index) => (
+        <span key={index}>{char}</span>
+      ))}
+    </span>
   );
 }
 
 export default function Home() {
   return (
     <>
-      <main>
-        <Harbour />
-        <div className="intro">
-          <article>
-            <header>
-              <h1>{personal.name}</h1>
-              <p>{personal.role} in {personal.location}</p>
-            </header>
-            <div className="essay">
-              <div>
-                {post.slice(0, 2).map(paragraph => <p key={paragraph}>{highlight(paragraph)}</p>)}
-              </div>
-              <div>
-                {post.slice(2).map(paragraph => <p key={paragraph}>{highlight(paragraph)}</p>)}
-                <div className="signature" aria-label="Signed George">George</div>
-              </div>
-            </div>
-          </article>
-          <dl aria-label="Profile">
-            {profile.map(({label, title, detail}) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{title}</dd>
-                <dd>{detail}</dd>
-              </div>
-            ))}
-          </dl>
-          <section className="blogs">
-            <h2>Blogs</h2>
-            <p>Coming soon</p>
-          </section>
+      <header>
+        <div className="identity">
+          <h1><Decode text={personal.name} /></h1>
+          <p><Decode text={personal.role} /> in <Decode text={personal.location} /></p>
         </div>
+        <nav aria-label="Links">
+          <a href="#blogs">Blogs</a>
+          <a href={`mailto:${personal.email}`} aria-label="Email George Song">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round">
+              <rect x="2" y="4.5" width="20" height="15" rx="1.5" />
+              <path d="m3 6 9 7 9-7" />
+            </svg>
+          </a>
+          <a href={personal.linkedin} rel="noreferrer" target="_blank" aria-label="George Song on LinkedIn">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 0h20a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Z" />
+              <g fill="var(--paper)">
+                <circle cx="5.4" cy="5.5" r="2" />
+                <path d="M3.65 9h3.5v11.4h-3.5zM9.45 9h3.4v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.23H17v-5.52c0-1.32-.03-3.02-1.84-3.02-1.84 0-2.13 1.44-2.13 2.92v5.62H9.45Z" />
+              </g>
+            </svg>
+          </a>
+        </nav>
+      </header>
+      <main>
+        <article>
+          {post.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          <div className="signature" aria-label="Signed George">George</div>
+        </article>
+        <ProfileDeck />
+        <section id="blogs" tabIndex={-1}>
+          <h2>Blogs</h2>
+          <p>Coming soon</p>
+        </section>
       </main>
       <footer>
-        <div className="contact">
-          <a href={`mailto:${personal.email}`}>Email me</a>
-          <a href={personal.linkedin} rel="noreferrer" target="_blank">LinkedIn</a>
-        </div>
+        <button type="button" className="harbour-toggle" hidden aria-label="Pause harbour animation">
+          <canvas width="628" height="176" aria-hidden="true" />
+        </button>
         <div className="signoff" hidden>
           <span id="greeting" />
-          <span className="local-time">
-            <svg className="skiff" width="30" height="26" viewBox="0 0 36 30" aria-hidden="true" fill="currentColor">
-              <path d="M17 2Q12 14 5 20L17 19Z" opacity=".72" />
-              <path d="M19 6Q27 13 29 20L19 19Z" opacity=".45" />
-              <path d="M2 22Q17 23 34 21L28 26H8Z" />
-              <path d="M18 1V23M2 28Q10 26 18 28T34 28" fill="none" stroke="currentColor" />
-            </svg>
-            <time className={clockFont.className} id="vancouver-time" title="Vancouver time" />
-          </span>
+          <span>Vancouver</span>
+          <time className={clockFont.className} id="vancouver-time" title="Vancouver time" />
         </div>
-        <small id="weather" hidden>Vancouver weather via <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></small>
       </footer>
-      <script defer src="/harbour.js" />
-      <script defer src="/clock.js" />
+      <script defer src="./decode.js" />
+      <script defer src="./clock.js" />
+      <script defer src="./ascii-harbour.js" />
     </>
   );
 }
