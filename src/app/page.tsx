@@ -49,6 +49,17 @@ export default function Home() {
           <h2 id="blogs">Writing</h2>
           <p>Coming soon</p>
         </section>
+        <figure id="daily" aria-label="Daily quote" hidden>
+          <blockquote />
+          <figcaption>
+            <details>
+              <summary><span /></summary>
+              <p />
+              <a target="_blank" rel="noreferrer">Source ↗</a>
+            </details>
+            <p className="thought" />
+          </figcaption>
+        </figure>
       </main>
       <footer>
         <nav aria-label="Contact">
@@ -80,6 +91,8 @@ export default function Home() {
         </div>
       </footer>
       <script defer src="./decode.js" />
+      <script defer src="./profile.js" />
+      <script defer src="./daily.js" />
       <script defer src="./clock.js" />
       <script defer src="./ascii-harbour.js" />
     </>

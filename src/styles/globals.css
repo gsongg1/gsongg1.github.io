@@ -89,3 +89,41 @@ time { color: var(--ink); }
 @media (max-width: 300px) {
   .signoff:not([hidden]) { text-align: left; }
 }
+
+#daily { margin: clamp(44px, 8vw, 64px) 0 0; }
+#daily blockquote {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 21px);
+  font-weight: 460;
+  letter-spacing: -.026em;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+#daily blockquote::before { content: "“"; position: absolute; transform: translateX(-100%); }
+#daily blockquote::after { content: "”"; }
+#daily summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  width: fit-content;
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#daily summary::-webkit-details-marker { display: none; }
+#daily summary::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#daily details[open] summary::after { transform: translateY(1px) rotate(225deg); }
+#daily summary:hover, #daily details[open] summary { color: var(--ink); }
+#daily p { font-size: 14px; line-height: 1.6; text-wrap: pretty; max-width: 58ch; }
+#daily details p { color: #414141; }
+#daily a { display: inline-block; margin: 7px 0 14px; color: var(--muted); font-size: 12px; text-underline-offset: 3px; }
+#daily .thought { margin-top: 4px; color: var(--muted); }

@@ -10,7 +10,7 @@ export const siteContent = {
     linkedin: "https://www.linkedin.com/in/george-s-54333461/"
   },
   profile: [
-    { label: "Currently", title: "ProCogia", detail: role },
+    { label: "Now", title: "ProCogia", detail: role },
     { label: "Education", title: "University of British Columbia", detail: "BSc in Computer Science · BSc in Biology" },
     { label: "Languages", title: "English · Mandarin", detail: "Grade 8 Spanish" },
     { label: "Interests", title: "Product · Open source", detail: "Basketball · Gym · Cooking" }

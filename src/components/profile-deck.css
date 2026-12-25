@@ -1,13 +1,9 @@
-/* The four labels stay put as the indicator moves between stations. */
 .deck {
-  --step: 44px;
-  --rail: clamp(108px, 25%, 150px);
-  --inset: clamp(24px, 6%, 38px);
   position: relative;
   display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  grid-template-rows: repeat(4, var(--step));
-  margin: 52px 0 62px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto 66px;
+  margin: 48px 0;
 }
 .profile-card { display: contents; }
 .profile-card input {
@@ -18,101 +14,73 @@
   pointer-events: none;
 }
 .profile-card label {
-  display: flex;
-  align-items: center;
-  grid-column: 1;
-  color: var(--label, var(--muted));
-  font-weight: var(--weight, 400);
-  font-size: 14px;
-  letter-spacing: -.01em;
+  grid-row: 2;
+  text-align: center;
+  color: var(--muted);
+  font-size: clamp(12px, 3vw, 14px);
+  letter-spacing: -.025em;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
 }
-.profile-card input:focus-visible + label {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
-}
+.profile-card input:focus-visible + label { outline: 2px solid; outline-offset: 2px; }
 .sheet {
-  grid-area: 1 / 2 / -1 / 3;
-  align-self: center;
-  padding-left: var(--inset);
-  visibility: var(--visible, hidden);
-  opacity: var(--alpha, 0);
-  transform: translateY(calc((1 - var(--alpha, 0)) * 6px));
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: end;
+  visibility: hidden;
+  padding-bottom: 22px;
 }
 .sheet strong {
   display: block;
-  font-size: clamp(18px, 3vw, 22px);
+  font-size: clamp(20px, 4vw, 23px);
   font-weight: 570;
   letter-spacing: -.035em;
   line-height: 1.25;
   text-wrap: balance;
 }
-.sheet span {
+.sheet > span {
   display: block;
-  margin-top: 7px;
+  margin-top: 6px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--muted);
-  text-wrap: pretty;
-}
-.deck::before, .deck::after {
-  content: "";
-  position: absolute;
-  left: var(--rail);
-  pointer-events: none;
-}
-.deck::before {
-  width: 6px;
-  top: 5.5px;
-  bottom: 5px;
-  background: repeating-linear-gradient(#c6c6c6 0 1px, transparent 1px 5.5px);
-}
-.deck::after {
-  width: 20px;
-  height: 2px;
-  margin-left: -7px;
-  background: var(--ink);
-  top: calc((var(--station, 0) + .5) * var(--step) - 1px);
 }
 .deck:has(#profile-1:checked) { --station: 1; }
 .deck:has(#profile-2:checked) { --station: 2; }
 .deck:has(#profile-3:checked) { --station: 3; }
-
-.profile-card:has(:checked) {
-  --label: var(--ink);
-  --weight: 560;
-  --visible: visible;
-  --alpha: 1;
+.deck:not([data-preview]) input:checked ~ .sheet,
+.deck[data-preview] .preview .sheet { visibility: visible; }
+.deck:not([data-preview]) input:checked + label,
+.deck[data-preview] .preview label { font-weight: 590; color: var(--ink); }
+.ticks { display: flex; height: 26px; margin-bottom: 11px; }
+.ticks i { flex: 1; display: grid; align-items: end; }
+.ticks i::after {
+  content: "";
+  width: 1px;
+  justify-self: center;
+  height: 8px;
+  background: #bcbcbc;
+  transform-origin: bottom;
+}
+.ticks i:nth-child(6n)::after { height: 12px; background: #999; }
+.deck::after {
+  content: "";
+  position: absolute;
+  bottom: 38px;
+  height: 26px;
+  width: 2px;
+  background: var(--ink);
+  left: calc((var(--preview, var(--station, 0)) + .5) * 25% - 1px);
+  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  /* Hover previews a station. A click pins it. Keyboard focus takes priority. */
-  .deck:not(:has(:focus-visible)):has(#profile-0 + label:hover) {
-    --station: 0;
-  }
-  .deck:has(label:hover):not(:has(:focus-visible)) .profile-card:not(:has(label:hover)) {
-    --label: var(--muted);
-    --weight: 400;
-    --visible: hidden;
-    --alpha: 0;
-  }
-  .deck:not(:has(:focus-visible)) .profile-card:has(label:hover) {
-    --label: var(--ink);
-    --weight: 560;
-    --visible: visible;
-    --alpha: 1;
-  }
-  .deck:not(:has(:focus-visible)):has(#profile-1 + label:hover) { --station: 1; }
-  .deck:not(:has(:focus-visible)):has(#profile-2 + label:hover) { --station: 2; }
-  .deck:not(:has(:focus-visible)):has(#profile-3 + label:hover) { --station: 3; }
+  .ticks i:hover::after { transform: scaleY(1.65); background: var(--ink); }
+  .ticks i:hover + i::after, .ticks i:has(+ i:hover)::after { transform: scaleY(1.3); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .deck::after { transition: top .24s cubic-bezier(.2,.85,.24,1); }
-  .sheet { transition: opacity .16s, transform .22s; }
+  .deck::after { transition: left .25s cubic-bezier(.2,.8,.2,1); }
+  .ticks i::after { transition: transform .12s, background .12s; }
 }
-@media (max-width: 460px) {
-  .profile-card label, .sheet span { font-size: 13px; }
-  .deck { --rail: 95px; }
-  .sheet strong { font-size: 17px; }
+@media (max-width: 340px) {
+  .profile-card label { font-size: 11px; }
 }

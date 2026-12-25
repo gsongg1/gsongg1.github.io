@@ -15,7 +15,12 @@ export function ProfileDeck() {
               defaultChecked={index === 0}
               aria-describedby={`${id}-copy`}
             />
-            <label htmlFor={id}>{label}</label>
+            <label htmlFor={id}>
+              <span className="ticks" aria-hidden="true">
+                {Array.from({ length: 23 }, (_, tick) => <i key={tick} />)}
+              </span>
+              {label}
+            </label>
             <div className="sheet" id={`${id}-copy`}>
               <strong>{title}</strong>
               <span>{detail}</span>
