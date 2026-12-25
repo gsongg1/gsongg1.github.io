@@ -13,7 +13,12 @@ header { padding-top: clamp(16px, 3vh, 36px); }
 h1 { font-size: 26px; line-height: 1.3; letter-spacing: -.045em; font-weight: 590; }
 .identity p { margin-top: 5px; color: var(--muted); font-size: 14px; line-height: 1.55; }
 :focus-visible { outline-offset: 4px; }
-article { font-size: clamp(16px, 1.5vw, 17px); line-height: 1.68; letter-spacing: -.012em; color: #353535; }
+article, #daily blockquote {
+  font-family: var(--charter);
+  font-weight: 400;
+  letter-spacing: -.008em;
+}
+article { font-size: 19px; line-height: 1.62; color: #353535; }
 article p { text-wrap: pretty; }
 article p + p { margin-top: 1.15em; }
 .signature { margin-top: 1.2em; font-weight: 500; }
@@ -93,37 +98,24 @@ time { color: var(--ink); }
 #daily { margin: clamp(44px, 8vw, 64px) 0 0; }
 #daily blockquote {
   margin: 0;
-  font-size: clamp(18px, 3vw, 21px);
-  font-weight: 460;
-  letter-spacing: -.026em;
+  font-size: 24px;
   line-height: 1.42;
   text-wrap: pretty;
 }
 #daily blockquote::before { content: "“"; position: absolute; transform: translateX(-100%); }
 #daily blockquote::after { content: "”"; }
-#daily summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  list-style: none;
-  width: fit-content;
-  min-height: 40px;
+#daily .quote-author {
+  display: block;
+  margin-top: 8px;
   font-size: 13px;
+  line-height: 1.5;
   color: var(--muted);
 }
-#daily summary::-webkit-details-marker { display: none; }
-#daily summary::after {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border: solid currentColor;
-  border-width: 0 1px 1px 0;
-  transform: translateY(-2px) rotate(45deg);
+#daily .thought {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+  max-width: 58ch;
 }
-#daily details[open] summary::after { transform: translateY(1px) rotate(225deg); }
-#daily summary:hover, #daily details[open] summary { color: var(--ink); }
-#daily p { font-size: 14px; line-height: 1.6; text-wrap: pretty; max-width: 58ch; }
-#daily details p { color: #414141; }
-#daily a { display: inline-block; margin: 7px 0 14px; color: var(--muted); font-size: 12px; text-underline-offset: 3px; }
-#daily .thought { margin-top: 4px; color: var(--muted); }

@@ -52,11 +52,7 @@ export default function Home() {
         <figure id="daily" aria-label="Daily quote" hidden>
           <blockquote />
           <figcaption>
-            <details>
-              <summary><span /></summary>
-              <p />
-              <a target="_blank" rel="noreferrer">Source ↗</a>
-            </details>
+            <span className="quote-author" />
             <p className="thought" />
           </figcaption>
         </figure>

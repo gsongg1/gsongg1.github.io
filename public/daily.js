@@ -188,8 +188,7 @@
   ];
 
   const line = figure.querySelector("blockquote");
-  const details = figure.querySelector("details");
-  const link = details.querySelector("a");
+  const author = figure.querySelector(".quote-author");
   const thought = figure.querySelector(".thought");
   let lastDay, observer;
   function render(day) {
@@ -198,11 +197,7 @@
     const offset = day - Date.UTC(2026, 11, 25) / 86400000;
     const quote = quotes[(offset % quotes.length + quotes.length) % quotes.length];
     line.textContent = quote.text;
-    details.open = false;
-    details.querySelector("summary span").textContent = quote.author;
-    details.querySelector("p").textContent = quote.context;
-    link.href = quote.url;
-    link.textContent = quote.author.startsWith("Attributed") ? "Attribution notes ↗" : "Source ↗";
+    author.textContent = quote.author;
     thought.hidden = !quote.note;
     thought.textContent = quote.note || "";
     figure.hidden = false;

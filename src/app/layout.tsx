@@ -10,13 +10,22 @@ const geist = localFont({
   display: "swap"
 });
 
+const charter = localFont({
+  src: "../fonts/charter-regular.woff2",
+  weight: "400",
+  variable: "--charter",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Georgia", "serif"]
+});
+
 export const metadata: Metadata = {
   authors: [{ name: siteContent.personal.name }]
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.className} ${geist.variable}`}>
+    <html lang="en" className={`${geist.className} ${geist.variable} ${charter.variable}`}>
       <body id="top">{children}</body>
     </html>
   );
