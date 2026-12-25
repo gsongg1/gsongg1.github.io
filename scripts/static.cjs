@@ -36,6 +36,7 @@ for (const file of readdirSync("out", { recursive: true })) {
       const revision = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
       tag.setAttribute("src", src + "?v=" + revision);
     }
+    assert(doc.querySelector("#daily button.quote-date"));
     assert(doc.querySelector("#daily figcaption .quote-author"));
     assert(!doc.querySelector("#daily details, #daily a"));
     assert.equal(doc.querySelectorAll(".ticks i").length, 92);

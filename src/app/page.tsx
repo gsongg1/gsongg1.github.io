@@ -50,6 +50,7 @@ export default function Home() {
           <p>Coming soon</p>
         </section>
         <figure id="daily" aria-label="Daily quote" hidden>
+          <button type="button" className={`quote-date ${clockFont.className}`} />
           <blockquote />
           <figcaption>
             <span className="quote-author" />

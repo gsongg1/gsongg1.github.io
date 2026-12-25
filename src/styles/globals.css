@@ -96,6 +96,20 @@ time { color: var(--ink); }
 }
 
 #daily { margin: clamp(44px, 8vw, 64px) 0 0; }
+#daily .quote-date {
+  display: block;
+  min-height: 40px;
+  min-width: 23ch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: .065em;
+  color: #737373;
+  cursor: pointer;
+}
+#daily .quote-date:is(:hover, :focus-visible) { color: var(--ink); }
 #daily blockquote {
   margin: 0;
   font-size: 24px;

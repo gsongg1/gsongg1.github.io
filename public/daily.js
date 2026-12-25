@@ -190,10 +190,41 @@
   const line = figure.querySelector("blockquote");
   const author = figure.querySelector(".quote-author");
   const thought = figure.querySelector(".thought");
+  const stamp = figure.querySelector(".quote-date");
+  // The clock already converted the Vancouver calendar date into a day number.
+  const dateFormat = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", timeZone: "UTC"
+  });
+  let label, restoreTimer;
+  function restore() {
+    clearTimeout(restoreTimer);
+    stamp.textContent = label;
+  }
+  function reveal() {
+    clearTimeout(restoreTimer);
+    stamp.textContent = "REFRESHES AT MIDNIGHT";
+    window.decodeText(stamp, 250);
+    restoreTimer = setTimeout(restore, 3000);
+  }
+  stamp.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") reveal();
+  });
+  stamp.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse") restore();
+  });
+  stamp.addEventListener("focus", () => {
+    if (stamp.matches(":focus-visible")) reveal();
+  });
+  stamp.addEventListener("blur", restore);
+  stamp.addEventListener("click", reveal);
+
   let lastDay, observer;
   function render(day) {
     if (lastDay === day) return;
     lastDay = day;
+    label = "DAILY QUOTE / " + dateFormat.format(day * 86400000).toUpperCase();
+    stamp.setAttribute("aria-label", label + ". Refreshes at midnight Vancouver time.");
+    restore();
     const offset = day - Date.UTC(2026, 11, 25) / 86400000;
     const quote = quotes[(offset % quotes.length + quotes.length) % quotes.length];
     line.textContent = quote.text;
