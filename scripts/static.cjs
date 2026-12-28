@@ -1,4 +1,4 @@
-// This site needs only the interactive scripts on Pages.
+// Static deployments keep the site's interactive scripts without React hydration.
 // Development and regular Next builds keep their normal React runtime.
 const { readFileSync, writeFileSync, readdirSync, existsSync } = require("node:fs");
 const { createHash } = require("node:crypto");
@@ -7,6 +7,10 @@ const assert = require("node:assert/strict");
 const { parse } = require("next/dist/compiled/node-html-parser");
 
 const scripts = ["./decode.js", "./profile.js", "./daily.js", "./clock.js", "./ascii-harbour.js"];
+const websiteId = process.env.VERCEL_ENV === "production" && process.env.UMAMI_WEBSITE_ID?.trim();
+if (websiteId) {
+  assert.match(websiteId, /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, "Invalid Umami website ID");
+}
 
 for (const file of readdirSync("out", { recursive: true })) {
   if (!file.endsWith(".html")) continue;
@@ -29,12 +33,21 @@ for (const file of readdirSync("out", { recursive: true })) {
     assert.equal(doc.querySelectorAll("canvas").length, 1);
     assert(!doc.querySelector(".profile-card svg"));
     assert.equal(doc.querySelectorAll(".decode").length, 3);
-    // Refresh cached scripts when their contents change between Pages deployments.
+    if (websiteId) {
+      doc.querySelector("body").insertAdjacentHTML("beforeend",
+        '<script defer src="./analytics.js"></script>');
+    }
+    // Fingerprint local scripts before inserting the hosted tracker.
     for (const tag of doc.querySelectorAll("script")) {
       const src = tag.getAttribute("src");
       const bytes = readFileSync(join("out", src));
       const revision = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
       tag.setAttribute("src", src + "?v=" + revision);
+    }
+    if (websiteId) {
+      // A slow analytics request must not hold up the other deferred scripts.
+      doc.querySelector("body").insertAdjacentHTML("beforeend",
+        `<script defer src="https://cloud.umami.is/script.js" data-website-id="${websiteId}"></script>`);
     }
     assert(doc.querySelector("#daily button.quote-date"));
     assert(doc.querySelector("#daily figcaption .quote-author"));
