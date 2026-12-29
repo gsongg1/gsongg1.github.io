@@ -65,3 +65,22 @@ for (const file of readdirSync("out", { recursive: true })) {
   }
   writeFileSync(path, doc.toString());
 }
+
+const home = "https://georgesong.vercel.app/";
+if (process.env.GITHUB_ACTIONS === "true" &&
+    process.env.GITHUB_REPOSITORY === "gsongg1/gsongg1.github.io" &&
+    !process.env.VERCEL) {
+  // Only replace the GitHub Pages root. Project sites like /footsteps/ stay independent.
+  writeFileSync(join("out", "index.html"), `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0; url=${home}">
+  <link rel="canonical" href="${home}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>George Song</title>
+</head>
+<body><p><a href="${home}">Continue to George Song’s website</a></p></body>
+</html>
+`);
+}
