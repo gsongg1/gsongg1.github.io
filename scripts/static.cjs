@@ -35,19 +35,14 @@ for (const file of readdirSync("out", { recursive: true })) {
     assert.equal(doc.querySelectorAll(".decode").length, 3);
     if (websiteId) {
       doc.querySelector("body").insertAdjacentHTML("beforeend",
-        '<script defer src="./analytics.js"></script>');
+        `<script defer src="./analytics.js" data-website-id="${websiteId}"></script>`);
     }
-    // Fingerprint local scripts before inserting the hosted tracker.
+    // Every script is local, including the Umami client.
     for (const tag of doc.querySelectorAll("script")) {
       const src = tag.getAttribute("src");
       const bytes = readFileSync(join("out", src));
       const revision = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
       tag.setAttribute("src", src + "?v=" + revision);
-    }
-    if (websiteId) {
-      // A slow analytics request must not hold up the other deferred scripts.
-      doc.querySelector("body").insertAdjacentHTML("beforeend",
-        `<script defer src="https://cloud.umami.is/script.js" data-website-id="${websiteId}"></script>`);
     }
     assert(doc.querySelector("#daily button.quote-date"));
     assert(doc.querySelector("#daily figcaption .quote-author"));
@@ -62,6 +57,7 @@ for (const file of readdirSync("out", { recursive: true })) {
       assert(card.querySelector("#" + input.getAttribute("aria-describedby")));
     }
   }
+  assert(!doc.querySelector("style, [style], script:not([src])"), `Inline content blocked by CSP in ${file}`);
   for (const node of doc.querySelectorAll("[href], [src]")) {
     const ref = node.getAttribute("href") || node.getAttribute("src");
     if (ref.startsWith("#")) assert(doc.querySelector(ref), `Missing ${ref}`);
